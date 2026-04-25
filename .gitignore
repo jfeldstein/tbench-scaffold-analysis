@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+.venv/
+venv/
+node_modules/
+
+# Cached scrape output — large and reproducible
+cache/
+trajectories.json
+
+# Trajectory raw data (Supabase 503; not committed)
+data/trajectories/*.json
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
