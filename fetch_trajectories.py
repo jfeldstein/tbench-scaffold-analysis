@@ -180,7 +180,8 @@ def main():
         if tasks_file.exists():
             tasks = json.loads(tasks_file.read_text())
         else:
-            print(f"No task checksums found. Generate with: python analyze_trajectories.py --dump-tasks")
+            print(f"task_checksums.json not found at {tasks_file}. "
+                  f"Pass --task-checksums <file> with a list of [name, checksum, pass_rate] triples.")
             sys.exit(1)
 
     if args.failing_only:

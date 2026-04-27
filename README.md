@@ -46,7 +46,7 @@ Same root cause, different surface. Neither scaffold beats the other across the 
 
 ## Why this matters for online RL
 
-The token cost gap is the key finding. **Failing traces cost 2.4x more than passing traces on terminus-2.** In online RL on agent trajectories, that gap is built into the loop — a model that fails 65% of the time isn't paying 1.65x of a passing-only world, it's paying ~2x. Matching the training scaffold to the deployment scaffold becomes a capability problem, not a product detail.
+The token cost gap is the key finding. **Failing traces cost 2.4x more than passing traces on terminus-2.** In online RL on agent trajectories, that gap is built into the loop. With a 65% fail rate, the average trajectory costs ~1.9x what it would if every trace cost like a passing one — and the bigger your fail rate, the further it drifts. Matching the training scaffold to the deployment scaffold becomes a capability problem, not a product detail.
 
 For benchmark reading: the GPT-5 leaderboard spread is partly real capability differences between scaffolds, but a big chunk of it is parser_failure and timeout_spiral — caused by the scaffold, not the model.
 
