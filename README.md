@@ -11,7 +11,7 @@ GPT-5 scores **15.7 points** apart on Terminal-Bench 2.0 depending on which scaf
 | Terminus-2      | 35.2%           | Single `bash_command` w/ keystrokes       |
 | mini-swe-agent  | 33.9%           | Bash-block extraction from raw text       |
 
-The 14–16pt spread tracks tool count almost monotonically. The two bash-only scaffolds at the bottom fail in ways the edit-tool scaffolds don't.
+The 14–16pt spread lines up with tool count: more tools, higher score. The two bash-only scaffolds at the bottom fail in ways the edit-tool scaffolds don't.
 
 ## The two scaffold-induced failure modes
 
@@ -40,15 +40,15 @@ That's **2.7x** the passing-trial token cost. Not a clean failure — a runaway 
 GPT-5 was trained in environments with rich edit tools (`str_replace_editor`-shape). The behavioral prior over actions doesn't update at inference time. In a bash-only scaffold, the model produces output shaped for tools that aren't there:
 
 - **mini-swe-agent** can't parse it → "found 0 actions" → retry → token spiral
-- **terminus-2** parses everything (it's structured), but the keystrokes channel hides execution state → retry → token spiral
+- **terminus-2** parses everything (it's structured), but the keystrokes channel doesn't tell the model what actually happened → retry → token spiral
 
-Same root cause, different surface. Neither scaffold strictly dominates the other — terminus-2 wins on 22 tasks, mini-swe-agent wins on 15.
+Same root cause, different surface. Neither scaffold beats the other across the board — terminus-2 wins on 22 tasks, mini-swe-agent wins on 15.
 
 ## Why this matters for online RL
 
-The token asymmetry is the load-bearing finding. **Failing traces cost 2.4x more than passing traces on terminus-2.** In online RL on agent trajectories, that asymmetry is structural — a model that fails 65% of the time isn't paying 1.65x of a passing-only world, it's paying ~2x. Scaffold alignment between training and deployment becomes a capability concern, not a product detail.
+The token cost gap is the key finding. **Failing traces cost 2.4x more than passing traces on terminus-2.** In online RL on agent trajectories, that gap is built into the loop — a model that fails 65% of the time isn't paying 1.65x of a passing-only world, it's paying ~2x. Matching the training scaffold to the deployment scaffold becomes a capability problem, not a product detail.
 
-For benchmark reading: the GPT-5 leaderboard spread is partly real capability differences between scaffolds, but a non-trivial chunk is parser_failure and timeout_spiral — scaffold-induced, not model-induced.
+For benchmark reading: the GPT-5 leaderboard spread is partly real capability differences between scaffolds, but a big chunk of it is parser_failure and timeout_spiral — caused by the scaffold, not the model.
 
 ## Full report
 
