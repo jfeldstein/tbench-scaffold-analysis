@@ -56,22 +56,21 @@ See [`data/failure_modes.md`](data/failure_modes.md) for the complete analysis: 
 
 ## Reproducing
 
-Two scripts. Both pull from `tbench.ai` directly — no auth.
-
 ```bash
 pip install -r requirements.txt
 
-# 1. Fetch trial data (HTML pages + attempt trajectory JSON via Supabase signed URLs)
-python fetch_trajectories.py --scaffold mini-swe-agent --cache-dir ./cache
-python fetch_trajectories.py --scaffold terminus-2     --cache-dir ./cache
-
-# 2. Classify failures and emit the report
 python analyze_trajectories.py --cache-dir ./cache --output data/failure_modes.md
 ```
 
-**Note on trajectory JSON:** as of 2026-04-25, Supabase storage returns 503 for trajectory file requests — the bucket is not populated. Analysis runs on rendered HTML page content (which contains step text, tool calls, and token counts). If/when tbench.ai populates the bucket, `fetch_trajectories.py` works without changes.
+That's the whole pipeline. `analyze_trajectories.py` scrapes the rendered HTML pages from `tbench.ai` (no auth, no Supabase) and caches them under `./cache/`. The HTML pages contain everything the analysis needs: step text, tool call names, exception types, token counts. Re-running with the cache populated is fast and offline.
 
-`task_checksums.json` is the cached list of task slugs + checksums + pass rates used to drive `fetch_trajectories.py`. Regenerate with `analyze_trajectories.py --dump-tasks` if the leaderboard updates.
+`task_checksums.json` is a cached snapshot of task slugs + checksums + pass rates from the leaderboard. It's not strictly required — `analyze_trajectories.py` rediscovers tasks from the leaderboard page on each run.
+
+### `fetch_trajectories.py` (optional, currently blocked)
+
+`fetch_trajectories.py` is a separate exploration: it tries to download the **raw ATIF trajectory JSON** for each trial via the Next.js Server Action that issues Supabase signed URLs. That would give per-step tool call arguments and full observation text — richer data than the rendered HTML.
+
+It doesn't currently work. As of 2026-04-25, the signed URL mechanism returns 200 from `tbench.ai`, but the downstream Supabase storage fetch returns 503 — the trajectory files are not in the bucket. Nothing in this analysis depends on it. Kept in the repo because if `tbench.ai` populates the bucket, the script should work without changes.
 
 ## Data caveats
 
